@@ -108,4 +108,6 @@ Shot 'maximized'
 # click Assets > 3D Objects expander (right panel)
 Click 22 34
 Start-Sleep -Seconds 2
-Shot 'filemenu'
+[Mouse]::SetCursorPos(60,178)
+Start-Sleep -Seconds 2
+Shot 'importmenu'
