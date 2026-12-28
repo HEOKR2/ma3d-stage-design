@@ -90,9 +90,10 @@ function Click($x,$y){ [Mouse]::Click($x,$y) }
 function DblClick($x,$y){ [Mouse]::DblClick($x,$y) }
 function Drag($x1,$y1,$x2,$y2){ [Mouse]::Drag($x1,$y1,$x2,$y2) }
 
-# maximize MA3D window
+# bring MA3D to front via taskbar, then maximize it
+Click 708 735
+Start-Sleep -Seconds 2
+Shot 'front'
 Click 978 149
 Start-Sleep -Seconds 3
 Shot 'maximized'
-# expand Assets > 3D Objects (right panel, after maximize coordinates shift; screenshot first)
-Shot 'assets-before'
