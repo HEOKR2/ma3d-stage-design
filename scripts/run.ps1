@@ -1,0 +1,54 @@
+$ErrorActionPreference = 'Continue'
+New-Item -ItemType Directory -Force -Path shots | Out-Null
+
+function Shot($name) {
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $bmp.Save("$PWD\shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  Write-Host "shot $name $($b.Width)x$($b.Height)"
+}
+
+# Find official download links on MA Lighting page
+$page = Invoke-WebRequest -Uri 'https://www.malighting.com/downloads/products/grandma2/' -UseBasicParsing
+$links = $page.Links | ForEach-Object { $_.href } | Where-Object { $_ }
+Write-Host "total links: $($links.Count)"
+$links | Select-Object -First 20 | ForEach-Object { Write-Host "LINK $_" }
+
+function Get-Installer($pattern, $out) {
+  $html = $page.Content
+  # find anchor whose text matches pattern, capture href
+  $m = [regex]::Matches($html, 'href="([^"]+)"[^>]*>(?:(?!</a>).)*?' + $pattern)
+  if ($m.Count -eq 0) { Write-Host "NO LINK for $pattern"; return $false }
+  $href = [System.Net.WebUtility]::HtmlDecode($m[0].Groups[1].Value)
+  if ($href -notmatch '^https?://') { $href = 'https://www.malighting.com' + $href }
+  Write-Host "downloading $out from $href"
+  Invoke-WebRequest -Uri $href -OutFile $out -UseBasicParsing
+  $f = Get-Item $out
+  Write-Host "$out size $($f.Length)"
+  return ($f.Length -gt 100MB)
+}
+
+$ok3d = Get-Installer 'MA 3D Software 3\.9\.63\.11' 'MA3D.exe'
+$okpc = Get-Installer 'grandMA2 onPC Software 3\.9\.63\.11' 'onPC.exe'
+if (-not $ok3d) { Write-Host 'MA3D download failed'; exit 1 }
+
+Write-Host 'installing MA3D silent...'
+Start-Process .\MA3D.exe -ArgumentList '/S' -Wait
+if ($okpc) { Write-Host 'installing onPC silent...'; Start-Process .\onPC.exe -ArgumentList '/S' -Wait }
+
+Get-ChildItem 'C:\Program Files (x86)\MALighting Technologies','C:\Program Files\MALighting Technologies','C:\ProgramData\MALighting Technologies' -Recurse -Filter 'MA3D.exe' -ErrorAction SilentlyContinue |
+  ForEach-Object { Write-Host "FOUND $($_.FullName)" }
+$ma3d = Get-ChildItem 'C:\Program Files (x86)','C:\Program Files' -Recurse -Filter 'MA3D.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $ma3d) { Write-Host 'MA3D.exe not found after install'; Shot 'no-ma3d'; exit 1 }
+
+Write-Host "launching $($ma3d.FullName)"
+Start-Process $ma3d.FullName
+Start-Sleep -Seconds 45
+Shot 'ma3d-launch'
+Get-Process | Where-Object { $_.ProcessName -match 'MA3D|grandMA' } | ForEach-Object { Write-Host "PROC $($_.ProcessName) $($_.Id) title=$($_.MainWindowTitle)" }
+Start-Sleep -Seconds 20
+Shot 'ma3d-launch2'
