@@ -22,10 +22,13 @@ if ($idx -gt 0) { Write-Host $page.Content.Substring([Math]::Max(0,$idx-800), 12
 
 function Get-Installer($pattern, $out) {
   $html = $page.Content
-  # find anchor whose text matches pattern, capture href
-  $m = [regex]::Matches($html, 'href="([^"]+)"[^>]*>(?:(?!</a>).)*?' + $pattern)
-  if ($m.Count -eq 0) { Write-Host "NO LINK for $pattern"; return $false }
-  $href = [System.Net.WebUtility]::HtmlDecode($m[0].Groups[1].Value)
+  $plain = $pattern -replace '\\',''
+  $idx = $html.IndexOf($plain)
+  if ($idx -lt 0) { Write-Host "NO TEXT for $plain"; return $false }
+  $before = $html.Substring(0, $idx)
+  $m = [regex]::Matches($before, 'href="([^"]+)"')
+  if ($m.Count -eq 0) { Write-Host "NO LINK for $plain"; return $false }
+  $href = [System.Net.WebUtility]::HtmlDecode($m[$m.Count-1].Groups[1].Value)
   if ($href -notmatch '^https?://') { $href = 'https://www.malighting.com' + $href }
   Write-Host "downloading $out from $href"
   Invoke-WebRequest -Uri $href -OutFile $out -UseBasicParsing
