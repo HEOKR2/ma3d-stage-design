@@ -106,21 +106,11 @@ Shot 'maximized'
 
 # expand Assets > 3D Objects
 # click Assets > 3D Objects expander (right panel)
-Click 22 34
+Click 105 637
 Start-Sleep -Seconds 2
-[Mouse]::SetCursorPos(60,178)
+Drag 903 615 380 400
+Start-Sleep -Seconds 3
+Shot 'hall'
+Click 105 660
 Start-Sleep -Seconds 2
-Click 255 202
-Start-Sleep -Seconds 3
-Shot 'importdlg'
-Click 290 199
-Start-Sleep -Seconds 3
-Shot 'filedlg'
-Add-Type -AssemblyName System.Windows.Forms
-[System.Windows.Forms.SendKeys]::SendWait("$PWD\stage-design.3ds")
-Start-Sleep -Seconds 1
-[System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
-Start-Sleep -Seconds 5
-Shot 'afterimport'
-Start-Sleep -Seconds 5
-Shot 'afterimport2'
+Shot 'equipment'
