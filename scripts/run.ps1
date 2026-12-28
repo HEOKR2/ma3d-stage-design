@@ -113,7 +113,7 @@ Start-Sleep -Seconds 2
 Click 255 202
 Start-Sleep -Seconds 3
 Shot 'importdlg'
-Click 180 88
+Click 305 224
 Start-Sleep -Seconds 3
 Shot 'filedlg'
 Add-Type -AssemblyName System.Windows.Forms
