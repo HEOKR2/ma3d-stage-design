@@ -64,10 +64,10 @@ if (-not $ma3d) { Write-Host 'MA3D.exe not found after install'; Shot 'no-ma3d';
 
 Write-Host "launching $($ma3d.FullName)"
 Start-Process $ma3d.FullName
-Start-Sleep -Seconds 45
+Start-Sleep -Seconds 30
 Shot 'ma3d-launch'
 Get-Process | Where-Object { $_.ProcessName -match 'MA3D|grandMA' } | ForEach-Object { Write-Host "PROC $($_.ProcessName) $($_.Id) title=$($_.MainWindowTitle)" }
-Start-Sleep -Seconds 20
+Start-Sleep -Seconds 5
 Shot 'ma3d-launch2'
 
 # --- GUI automation helpers ---
@@ -110,4 +110,14 @@ Click 22 34
 Start-Sleep -Seconds 2
 [Mouse]::SetCursorPos(60,178)
 Start-Sleep -Seconds 2
-Shot 'importmenu'
+Click 255 202
+Start-Sleep -Seconds 3
+Shot 'importdlg'
+Add-Type -AssemblyName System.Windows.Forms
+[System.Windows.Forms.SendKeys]::SendWait("$PWD\stage-design.3ds")
+Start-Sleep -Seconds 1
+[System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+Start-Sleep -Seconds 5
+Shot 'afterimport'
+Start-Sleep -Seconds 5
+Shot 'afterimport2'
