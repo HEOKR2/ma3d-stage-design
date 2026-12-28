@@ -50,8 +50,10 @@ $okpc = Get-Installer 'grandMA2 onPC Software 3\.9\.63\.11' 'onPC.exe'
 if (-not $ok3d) { Write-Host 'MA3D download failed'; exit 1 }
 
 Write-Host 'installing MA3D silent...'
-Start-Process .\MA3D.exe -ArgumentList '/S' -Wait
-if ($okpc) { Write-Host 'installing onPC silent...'; Start-Process .\onPC.exe -ArgumentList '/S' -Wait }
+$p = Start-Process .\MA3D.exe -ArgumentList '/S' -PassThru
+if (-not $p.WaitForExit(300000)) { Write-Host 'MA3D install timeout, killing'; $p.Kill() }
+Write-Host "MA3D install exit $($p.ExitCode)"
+Shot 'after-install'
 
 Get-ChildItem 'C:\Program Files (x86)\MALighting Technologies','C:\Program Files\MALighting Technologies','C:\ProgramData\MALighting Technologies' -Recurse -Filter 'MA3D.exe' -ErrorAction SilentlyContinue |
   ForEach-Object { Write-Host "FOUND $($_.FullName)" }
