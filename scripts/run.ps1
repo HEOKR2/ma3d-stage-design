@@ -111,6 +111,8 @@ Start-Sleep -Seconds 2
 Drag 903 615 380 400
 Start-Sleep -Seconds 3
 Shot 'hall'
-Click 105 660
+Click 180 579
+Add-Type -AssemblyName System.Windows.Forms
+[System.Windows.Forms.SendKeys]::SendWait("truss")
 Start-Sleep -Seconds 2
-Shot 'equipment'
+Shot 'trussfilter'
