@@ -106,9 +106,6 @@ Shot 'maximized'
 
 # expand Assets > 3D Objects
 # click Assets > 3D Objects expander (right panel)
-Click 105 637
+Click 22 34
 Start-Sleep -Seconds 2
-Shot 'env0'
-DblClick 105 637
-Start-Sleep -Seconds 2
-Shot 'env1'
+Shot 'filemenu'
