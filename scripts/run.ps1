@@ -45,8 +45,10 @@ function Get-Installer($pattern, $out) {
   return ($f.Length -gt 100MB)
 }
 
-$ok3d = Get-Installer 'MA 3D Software 3\.9\.63\.11' 'MA3D.exe'
-$okpc = Get-Installer 'grandMA2 onPC Software 3\.9\.63\.11' 'onPC.exe'
+$ok3d = (Test-Path MA3D.exe) -and ((Get-Item MA3D.exe).Length -gt 100MB)
+if (-not $ok3d) { $ok3d = Get-Installer 'MA 3D Software 3\.9\.63\.11' 'MA3D.exe' }
+$okpc = (Test-Path onPC.exe) -and ((Get-Item onPC.exe).Length -gt 100MB)
+if (-not $okpc) { $okpc = Get-Installer 'grandMA2 onPC Software 3\.9\.63\.11' 'onPC.exe' }
 if (-not $ok3d) { Write-Host 'MA3D download failed'; exit 1 }
 
 Write-Host 'installing MA3D silent...'
@@ -67,3 +69,30 @@ Shot 'ma3d-launch'
 Get-Process | Where-Object { $_.ProcessName -match 'MA3D|grandMA' } | ForEach-Object { Write-Host "PROC $($_.ProcessName) $($_.Id) title=$($_.MainWindowTitle)" }
 Start-Sleep -Seconds 20
 Shot 'ma3d-launch2'
+
+# --- GUI automation helpers ---
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class Mouse {
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);
+  public static void Click(int x,int y){ SetCursorPos(x,y); System.Threading.Thread.Sleep(250);
+    mouse_event(0x0002,0,0,0,IntPtr.Zero); System.Threading.Thread.Sleep(120);
+    mouse_event(0x0004,0,0,0,IntPtr.Zero); System.Threading.Thread.Sleep(400); }
+  public static void DblClick(int x,int y){ Click(x,y); Click(x,y); }
+  public static void Drag(int x1,int y1,int x2,int y2){ SetCursorPos(x1,y1); System.Threading.Thread.Sleep(300);
+    mouse_event(0x0002,0,0,0,IntPtr.Zero); System.Threading.Thread.Sleep(300);
+    for(int i=1;i<=20;i++){ SetCursorPos(x1+(x2-x1)*i/20, y1+(y2-y1)*i/20); System.Threading.Thread.Sleep(60); }
+    System.Threading.Thread.Sleep(300); mouse_event(0x0004,0,0,0,IntPtr.Zero); System.Threading.Thread.Sleep(600); }
+}
+"@
+function Click($x,$y){ [Mouse]::Click($x,$y) }
+function DblClick($x,$y){ [Mouse]::DblClick($x,$y) }
+function Drag($x1,$y1,$x2,$y2){ [Mouse]::Drag($x1,$y1,$x2,$y2) }
+
+# maximize MA3D window
+Click 978 149
+Start-Sleep -Seconds 3
+Shot 'maximized'
+# expand Assets > 3D Objects (right panel, after maximize coordinates shift; screenshot first)
+Shot 'assets-before'

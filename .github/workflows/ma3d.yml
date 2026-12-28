@@ -9,6 +9,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Cache installers
+        uses: actions/cache@v4
+        with:
+          path: |
+            MA3D.exe
+            onPC.exe
+          key: ma-3.9.63.11
       - name: Download, install and launch MA 3D
         shell: pwsh
         run: ./scripts/run.ps1
