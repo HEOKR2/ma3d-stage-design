@@ -16,7 +16,9 @@ function Shot($name) {
 $page = Invoke-WebRequest -Uri 'https://www.malighting.com/downloads/products/grandma2/' -UseBasicParsing
 $links = $page.Links | ForEach-Object { $_.href } | Where-Object { $_ }
 Write-Host "total links: $($links.Count)"
-$links | Select-Object -First 20 | ForEach-Object { Write-Host "LINK $_" }
+$idx = $page.Content.IndexOf('MA 3D Software 3.9.63.11')
+Write-Host "idx=$idx"
+if ($idx -gt 0) { Write-Host $page.Content.Substring([Math]::Max(0,$idx-800), 1200) }
 
 function Get-Installer($pattern, $out) {
   $html = $page.Content
