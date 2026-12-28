@@ -91,12 +91,21 @@ function DblClick($x,$y){ [Mouse]::DblClick($x,$y) }
 function Drag($x1,$y1,$x2,$y2){ [Mouse]::Drag($x1,$y1,$x2,$y2) }
 
 # bring MA3D to front via taskbar, then maximize it
-Click 942 72
-Start-Sleep -Seconds 2
-Shot 'front'
-Click 978 149
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class Win {
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int n);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+}
+"@
+$proc = Get-Process MA3D | Select-Object -First 1
+[Win]::ShowWindow($proc.MainWindowHandle, 3) | Out-Null
+[Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
 Start-Sleep -Seconds 3
 Shot 'maximized'
 
 # expand Assets > 3D Objects
+# click Assets > 3D Objects expander (right panel)
+Click 850 272
+Start-Sleep -Seconds 2
 Shot 'assets0'
