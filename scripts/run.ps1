@@ -30,7 +30,15 @@ function Get-Installer($pattern, $out) {
   if ($m.Count -eq 0) { Write-Host "NO LINK for $plain"; return $false }
   $href = [System.Net.WebUtility]::HtmlDecode($m[$m.Count-1].Groups[1].Value)
   if ($href -notmatch '^https?://') { $href = 'https://www.malighting.com' + $href }
-  Write-Host "downloading $out from $href"
+  # href is an EULA lightbox; the real file URL is base64 inside the download param
+  $dm = [regex]::Match($href, 'download%5D=([^&]+)')
+  if ($dm.Success) {
+    $b64 = [System.Net.WebUtility]::UrlDecode($dm.Groups[1].Value)
+    $decoded = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64))
+    $um = [regex]::Match($decoded, 'https://[^"]+')
+    if ($um.Success) { $href = $um.Value }
+  }
+  Write-Host "downloading $out"
   Invoke-WebRequest -Uri $href -OutFile $out -UseBasicParsing
   $f = Get-Item $out
   Write-Host "$out size $($f.Length)"
