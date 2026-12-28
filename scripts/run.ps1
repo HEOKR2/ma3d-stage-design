@@ -106,6 +106,9 @@ Shot 'maximized'
 
 # expand Assets > 3D Objects
 # click Assets > 3D Objects expander (right panel)
-Click 850 272
+Click 47 660
 Start-Sleep -Seconds 2
-Shot 'assets0'
+Shot 'env0'
+Click 47 637
+Start-Sleep -Seconds 2
+Shot 'equip0'
